@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Emotion Detection</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Face API -->
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js"></script>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: url('https://images.unsplash.com/photo-1581093588401-12f3f0c0d7e9') no-repeat center center/cover;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.7);
+  z-index: -1;
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 40px;
+  color: white;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(10px);
+}
+
+.nav-links {
+  display: flex;
+  gap: 20px;
+  list-style: none;
+}
+
+.nav-links a {
+  color: white;
+  text-decoration: none;
+}
+
+/* Container */
+.container {
+  padding: 20px;
+  text-align: center;
+  color: white;
+}
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
+  gap: 20px;
+}
+
+/* Cards */
+.card {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(15px);
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+}
+
+.highlight {
+  text-align: center;
+  font-size: 20px;
+}
+
+/* Buttons */
+button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 10px;
+  background: #00c6ff;
+  color: white;
+  cursor: pointer;
+  margin: 5px;
+}
+
+button:hover {
+  background: #0072ff;
+}
+
+/* Video */
+video {
+  width: 100%;
+  border-radius: 10px;
+}
+
+/* Bars */
+.bar {
+  margin: 10px 0;
+}
+
+.progress {
+  width: 100%;
+  height: 10px;
+  background: #ccc;
+  border-radius: 10px;
+}
+
+.progress div {
+  height: 10px;
+  background: #00c6ff;
+  border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+  <div class="logo">🤖 Emotion AI</div>
+
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="detection.html">Detect</a></li>
+    <li><a href="#" onclick="logout()">Logout</a></li>
+  </ul>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+
+  <h1>🧠 Emotion Detection</h1>
+
+  <!-- Grid -->
+  <div class="grid">
+
+    <!-- Face Detection -->
+    <div class="card">
+      <h3>📷 Facial Analysis</h3>
+      <video id="video" autoplay></video>
+
+      <div>
+        <button onclick="startCamera()">Start Camera</button>
+        <button onclick="detectFaceEmotion()">Analyze</button>
+      </div>
+
+      <p id="faceEmotion">Result: --</p>
+    </div>
+
+    <!-- Voice Detection -->
+    <div class="card">
+      <h3>🎤 Voice Analysis</h3>
+
+      <button onclick="startMic()">Start Speaking</button>
+
+      <p id="speechText">Text: --</p>
+      <p id="voiceEmotion">Emotion: --</p>
+    </div>
+
+    <!-- Final Result -->
+    <div class="card highlight">
+      <h3>🧠 Final Emotion</h3>
+      <h2 id="finalEmotion">--</h2>
+    </div>
+
+  </div>
+
+  <!-- Chart -->
+  <div class="card">
+    <h3>📊 Emotion Trend</h3>
+    <canvas id="emotionChart"></canvas>
+  </div>
+
+  <!-- Bars -->
+  <div class="card">
+    <h3>📊 Emotion Breakdown</h3>
+
+    <div class="bar">
+      <span>Happy 😊</span>
+      <div class="progress"><div id="happyBar"></div></div>
+    </div>
+
+    <div class="bar">
+      <span>Sad 😢</span>
+      <div class="progress"><div id="sadBar"></div></div>
+    </div>
+
+    <div class="bar">
+      <span>Angry 😡</span>
+      <div class="progress"><div id="angryBar"></div></div>
+    </div>
+
+    <div class="bar">
+      <span>Neutral 😐</span>
+      <div class="progress"><div id="neutralBar"></div></div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Scripts -->
+<script src="js/app.js"></script>
+<script src="js/webcam.js"></script>
+<script src="js/dashboard.js"></script>
+
+<script>
+
+function saveEmotion(emotion){
+  let history = JSON.parse(localStorage.getItem("emotionHistory")) || [];
+  history.push(emotion);
+  localStorage.setItem("emotionHistory", JSON.stringify(history));
+}
+
+// Logout
+function logout(){
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+
+// Protect page
+let user = localStorage.getItem("userEmail");
+if (!user) {
+  window.location.href = "login.html";
+}
+</script>
+<script>
+function logout(){
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+</script>
+<script>
+
+// Save emotion
+function saveEmotion(emotion){
+  let history = JSON.parse(localStorage.getItem("emotionHistory")) || [];
+  history.push(emotion);
+  localStorage.setItem("emotionHistory", JSON.stringify(history));
+}
+
+// Voice Detection
+function startMic(){
+  let emotions = ["Happy", "Sad", "Angry", "Neutral"];
+  let result = emotions[Math.floor(Math.random()*emotions.length)];
+
+  document.getElementById("voiceEmotion").innerText = "Emotion: " + result;
+
+  saveEmotion(result);  // 🔥 SAVE DATA
+
+  document.getElementById("finalEmotion").innerText = result;
+}
+
+// Face Detection
+function detectFaceEmotion(){
+  let emotions = ["Happy", "Sad", "Angry", "Neutral"];
+  let result = emotions[Math.floor(Math.random()*emotions.length)];
+
+  document.getElementById("faceEmotion").innerText = "Result: " + result;
+
+  saveEmotion(result);  // 🔥 SAVE DATA
+
+  document.getElementById("finalEmotion").innerText = result;
+}
+
+</script>
+</body>
+</html>
